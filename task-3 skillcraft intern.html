@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizMaster Pro</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --primary:#8b5cf6;
+    --secondary:#06b6d4;
+    --success:#22c55e;
+    --danger:#ef4444;
+    --glass:rgba(255,255,255,.08);
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    background:linear-gradient(-45deg,
+    #0f172a,#1e1b4b,#312e81,#0f172a);
+    background-size:400% 400%;
+    animation:bg 12s ease infinite;
+    padding:20px;
+}
+
+@keyframes bg{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+body::before{
+    content:"";
+    position:absolute;
+    width:400px;
+    height:400px;
+    background:#8b5cf6;
+    filter:blur(180px);
+    opacity:.25;
+    top:-100px;
+    left:-100px;
+}
+
+body::after{
+    content:"";
+    position:absolute;
+    width:350px;
+    height:350px;
+    background:#06b6d4;
+    filter:blur(180px);
+    opacity:.25;
+    bottom:-100px;
+    right:-100px;
+}
+
+.container{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:850px;
+
+    background:rgba(255,255,255,.05);
+    backdrop-filter:blur(20px);
+
+    border:1px solid rgba(255,255,255,.1);
+
+    border-radius:30px;
+    padding:35px;
+
+    box-shadow:
+    0 20px 50px rgba(0,0,0,.4);
+
+    color:white;
+}
+
+.logo{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.logo h1{
+    font-size:2.3rem;
+    font-weight:700;
+}
+
+.logo p{
+    opacity:.7;
+}
+
+.top-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.score-box,
+.streak-box,
+.timer-box{
+    background:var(--glass);
+    padding:10px 18px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.1);
+}
+
+.progress{
+    width:100%;
+    height:12px;
+    background:rgba(255,255,255,.1);
+    border-radius:20px;
+    overflow:hidden;
+    margin-bottom:25px;
+}
+
+.progress-fill{
+    height:100%;
+    width:0%;
+    border-radius:20px;
+    background:linear-gradient(
+    90deg,
+    var(--primary),
+    var(--secondary));
+    transition:.4s;
+}
+
+.question-number{
+    opacity:.7;
+    margin-bottom:10px;
+}
+
+.question{
+    font-size:1.5rem;
+    font-weight:600;
+    margin-bottom:25px;
+    line-height:1.4;
+}
+
+.option{
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.1);
+    padding:18px;
+    border-radius:18px;
+    margin-bottom:15px;
+    transition:.3s;
+    cursor:pointer;
+}
+
+.option:hover{
+    transform:translateX(8px);
+    border-color:var(--primary);
+    background:rgba(139,92,246,.15);
+}
+
+.option input{
+    margin-right:10px;
+    transform:scale(1.2);
+}
+
+.fill-input{
+    width:100%;
+    padding:18px;
+    border:none;
+    outline:none;
+    border-radius:15px;
+    font-size:16px;
+}
+
+button{
+    width:100%;
+    margin-top:20px;
+    padding:16px;
+    border:none;
+    border-radius:18px;
+    cursor:pointer;
+
+    color:white;
+    font-size:16px;
+    font-weight:600;
+
+    background:linear-gradient(
+    135deg,
+    var(--primary),
+    var(--secondary));
+
+    transition:.3s;
+}
+
+button:hover{
+    transform:translateY(-3px);
+    box-shadow:
+    0 15px 35px rgba(139,92,246,.4);
+}
+
+.result{
+    text-align:center;
+}
+
+.circle{
+    width:200px;
+    height:200px;
+    border-radius:50%;
+    margin:25px auto;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    position:relative;
+    background:conic-gradient(
+        var(--secondary),
+        var(--primary),
+        var(--secondary));
+}
+
+.circle::before{
+    content:"";
+    position:absolute;
+    width:150px;
+    height:150px;
+    border-radius:50%;
+    background:#111827;
+}
+
+.circle span{
+    position:relative;
+    z-index:1;
+    font-size:2rem;
+    font-weight:700;
+}
+
+.badge{
+    display:inline-block;
+    margin-top:15px;
+    padding:10px 20px;
+    border-radius:20px;
+    background:linear-gradient(
+    135deg,
+    #f59e0b,
+    #f97316);
+    font-weight:600;
+}
+
+@media(max-width:700px){
+
+    .logo h1{
+        font-size:1.8rem;
+    }
+
+    .question{
+        font-size:1.2rem;
+    }
+
+    .container{
+        padding:20px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="logo">
+        <h1> QuizMaster Pro</h1>
+        <p>Interactive Multi-Type Quiz Platform</p>
+    </div>
+
+    <div id="quizSection">
+
+        <div class="top-bar">
+            <div class="score-box"> Score: <span id="score">0</span></div>
+            <div class="streak-box"> Streak: <span id="streak">0</span></div>
+            <div class="timer-box">⏱ <span id="timer">15</span>s</div>
+        </div>
+
+        <div class="progress">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+
+        <div class="question-number" id="qNumber"></div>
+
+        <div class="question" id="question"></div>
+
+        <div id="options"></div>
+
+        <button onclick="nextQuestion()">Next Question</button>
+
+    </div>
+
+    <div id="result" class="result" style="display:none;"></div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+type:"single",
+question:"Which language runs in a web browser?",
+options:["Java","Python","JavaScript","C"],
+answer:"JavaScript"
+},
+
+{
+type:"multi",
+question:"Select Front-End Technologies",
+options:["HTML","CSS","Java","JavaScript"],
+answer:["HTML","CSS","JavaScript"]
+},
+
+{
+type:"fill",
+question:"HTML stands for ______ Markup Language",
+answer:"HyperText"
+},
+
+{
+type:"single",
+question:"Which company developed Java?",
+options:["Apple","Sun Microsystems","Google","Meta"],
+answer:"Sun Microsystems"
+},
+
+{
+type:"multi",
+question:"Choose Programming Languages",
+options:["Python","HTML","Java","CSS"],
+answer:["Python","Java"]
+}
+
+];
+
+let current=0;
+let score=0;
+let streak=0;
+let timeLeft=15;
+let timer;
+
+const q=document.getElementById("question");
+const options=document.getElementById("options");
+
+loadQuestion();
+
+function startTimer(){
+
+clearInterval(timer);
+
+timeLeft=15;
+
+document.getElementById("timer").innerText=timeLeft;
+
+timer=setInterval(()=>{
+
+timeLeft--;
+
+document.getElementById("timer").innerText=timeLeft;
+
+if(timeLeft<=0){
+nextQuestion();
+}
+
+},1000);
+}
+
+function loadQuestion(){
+
+startTimer();
+
+let data=questions[current];
+
+document.getElementById("qNumber").innerText=
+`Question ${current+1} of ${questions.length}`;
+
+document.getElementById("progress").style.width=
+`${(current/questions.length)*100}%`;
+
+q.innerText=data.question;
+
+options.innerHTML="";
+
+if(data.type==="single"){
+
+data.options.forEach(opt=>{
+
+options.innerHTML+=`
+<div class="option">
+<label>
+<input type="radio"
+name="answer"
+value="${opt}">
+${opt}
+</label>
+</div>`;
+});
+}
+
+else if(data.type==="multi"){
+
+data.options.forEach(opt=>{
+
+options.innerHTML+=`
+<div class="option">
+<label>
+<input type="checkbox"
+value="${opt}">
+${opt}
+</label>
+</div>`;
+});
+}
+
+else{
+
+options.innerHTML=
+`<input class="fill-input"
+id="fill"
+placeholder="Type your answer">`;
+}
+}
+
+function checkAnswer(){
+
+let data=questions[current];
+let correct=false;
+
+if(data.type==="single"){
+
+let selected=
+document.querySelector(
+'input[name="answer"]:checked');
+
+if(selected &&
+selected.value===data.answer)
+correct=true;
+}
+
+else if(data.type==="multi"){
+
+let selected=
+[...document.querySelectorAll(
+'input[type="checkbox"]:checked')]
+.map(i=>i.value)
+.sort();
+
+let correctAns=
+[...data.answer].sort();
+
+if(JSON.stringify(selected)
+===JSON.stringify(correctAns))
+correct=true;
+}
+
+else{
+
+let value=
+document.getElementById("fill")
+.value.trim().toLowerCase();
+
+if(value===data.answer.toLowerCase())
+correct=true;
+}
+
+if(correct){
+score++;
+streak++;
+}
+else{
+streak=0;
+}
+
+document.getElementById("score").innerText=score;
+document.getElementById("streak").innerText=streak;
+}
+
+function nextQuestion(){
+
+checkAnswer();
+
+current++;
+
+if(current<questions.length){
+loadQuestion();
+}
+else{
+showResult();
+}
+}
+
+function showResult(){
+
+clearInterval(timer);
+
+document.getElementById("quizSection")
+.style.display="none";
+
+let percent=
+Math.round(
+(score/questions.length)*100
+);
+
+let badge="📚 Learner";
+
+if(percent>=90)
+badge=" Quiz Champion";
+else if(percent>=70)
+badge=" Expert";
+else if(percent>=50)
+badge=" Skilled";
+
+document.getElementById("result")
+.style.display="block";
+
+document.getElementById("result")
+.innerHTML=`
+
+<h2> Yahoo Quiz Completed</h2>
+
+<div class="circle">
+<span>${percent}%</span>
+</div>
+
+<h3>${score}/${questions.length} Correct</h3>
+
+<div class="badge">${badge}</div>
+
+<br><br>
+
+<p>Thank you for playing QuizMaster Pro</p>
+
+<button onclick="location.reload()">
+Play Again
+</button>
+`;
+}
+
+</script>
+
+</body>
+</html>
